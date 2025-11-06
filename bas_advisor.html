@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAS Supervision & Management - Course Advisor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b5998 50%, #5b7db1 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            padding: 30px;
+            background: #f8fafc;
+        }
+
+        .sidebar {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .sidebar h2 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 10px;
+        }
+
+        .stats {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #2563eb;
+            font-size: 1.2em;
+        }
+
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .legend h3 {
+            margin-bottom: 15px;
+            color: #1e3a8a;
+            font-size: 1.1em;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            font-size: 0.95em;
+            color: #475569;
+        }
+
+        .legend-box {
+            width: 25px;
+            height: 25px;
+            border-radius: 5px;
+            margin-right: 10px;
+            border: 2px solid;
+        }
+
+        .courses-section {
+            background: transparent;
+        }
+
+        .concentration-selector {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #cbd5e0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .concentration-selector label {
+            font-weight: 600;
+            color: #1e3a8a;
+            margin-right: 10px;
+            font-size: 1.1em;
+        }
+
+        .concentration-selector select {
+            padding: 10px 15px;
+            border: 2px solid #cbd5e0;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            background: white;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .concentration-selector select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .reset-button {
+            margin-left: 15px;
+            padding: 10px 20px;
+            background: #64748b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .reset-button:hover {
+            background: #475569;
+            transform: scale(1.05);
+        }
+
+        .course-category {
+            margin-bottom: 30px;
+        }
+
+        .category-header {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+
+        .category-header:hover {
+            background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+        }
+
+        .category-header .toggle-icon {
+            font-size: 1.2em;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            padding: 10px;
+        }
+
+        .course-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .course-card.completed {
+            background: #ecfdf5;
+            border-color: #10b981;
+        }
+
+        .course-card.available {
+            background: #eff6ff;
+            border-color: #3b82f6;
+        }
+
+        .course-card.locked {
+            background: #fef2f2;
+            border-color: #ef4444;
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .course-card.disabled {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .course-code {
+            font-weight: bold;
+            color: #1e3a8a;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .course-name {
+            color: #475569;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+
+        .course-credits {
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .course-prereqs {
+            font-size: 0.85em;
+            color: #64748b;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .course-note {
+            background: #f1f5f9;
+            border-left: 4px solid #64748b;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #334155;
+            border-radius: 3px;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .status-completed {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-available {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .status-locked {
+            background: #ef4444;
+            color: white;
+        }
+
+        .info-section {
+            background: #f8fafc;
+            border-left: 4px solid #64748b;
+            padding: 15px;
+            margin: 0 0 20px 0;
+            border-radius: 5px;
+        }
+
+        .info-section h3 {
+            color: #1e3a8a;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .info-section ul {
+            margin-left: 20px;
+            color: #334155;
+        }
+
+        .info-section li {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 BAS Supervision & Management Advisor</h1>
+            <p>Plan Your Path to Success - Track Your Progress Toward Your Degree</p>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="info-section">
+                    <h3>Instructions</h3>
+                    <ul>
+                        <li>Click on available courses to mark them as completed</li>
+                        <li>Prerequisites will automatically unlock new courses</li>
+                        <li>Choose your concentration to see specialized courses</li>
+                        <li>Hover over courses for more details</li>
+                    </ul>
+                </div>
+
+                <h2>Progress Tracker</h2>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Completed:</span>
+                        <span class="stat-value" id="completed-count">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Available:</span>
+                        <span class="stat-value" id="available-count">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Locked:</span>
+                        <span class="stat-value" id="locked-count">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Credits:</span>
+                        <span class="stat-value" id="total-credits">0</span>
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <h3>Legend</h3>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: #ecfdf5; border-color: #10b981;"></div>
+                        <span>Completed - Click to undo</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: #eff6ff; border-color: #3b82f6;"></div>
+                        <span>Available - Click to mark complete</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: #fef2f2; border-color: #ef4444;"></div>
+                        <span>Locked - Prerequisites required</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background: #f1f5f9; border-color: #94a3b8;"></div>
+                        <span>Disabled - Alternative selected</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="courses-section">
+                <div class="concentration-selector">
+                    <label for="concentration">Select Your Concentration:</label>
+                    <select id="concentration">
+                        <option value="none">Choose a Concentration...</option>
+                        <option value="business">Business Management</option>
+                        <option value="project">Project Management</option>
+                        <option value="supply">Supply Chain Management</option>
+                        <option value="hr">Human Resource Management</option>
+                        <option value="healthcare">Healthcare Management</option>
+                        <option value="hospitality">Hospitality Management</option>
+                    </select>
+                    <button class="reset-button" onclick="resetAllCourses()">Reset All</button>
+                </div>
+
+                <div id="courses-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JSON Data Structure for BAS Supervision & Management Program
+        const coursesData = {
+            "coreFoundation": {
+                "name": "Core Foundation Courses",
+                "courses": [
+                    {
+                        "code": "BUL2241",
+                        "name": "Business Law",
+                        "credits": 3,
+                        "prerequisites": [],
+                        "note": "Foundation course for understanding legal business environment"
+                    },
+                    {
+                        "code": "ENC3250",
+                        "name": "Professional Business Writing",
+                        "credits": 3,
+                        "prerequisites": [],
+                        "note": "Essential communication skills for business professionals"
+                    },
+                    {
+                        "code": "ACG2021",
+                        "name": "Principles of Financial Accounting",
+                        "credits": 3,
+                        "prerequisites": [],
+                        "note": "Introduction to financial accounting principles"
+                    },
+                    {
+                        "code": "ACG2071",
+                        "name": "Principles of Managerial Accounting",
+                        "credits": 3,
+                        "prerequisites": [["ACG2021"]],
+                        "note": "Requires completion of Financial Accounting"
+                    }
+                ]
+            },
+            "coreBusiness": {
+                "name": "Core Business Courses",
+                "courses": [
+                    {
+                        "code": "MAN3240",
+                        "name": "Organizational Behavior",
+                        "credits": 3,
+                        "prerequisites": [],
+                        "note": "Understanding human behavior in organizations"
+                    },
+                    {
+                        "code": "MAN3301",
+                        "name": "Human Resources Management",
+                        "credits": 3,
+                        "prerequisites": [["MAN3240"]],
+                        "note": "Requires Organizational Behavior background"
+                    },
+                    {
+                        "code": "MAR3023",
+                        "name": "Marketing Management",
+                        "credits": 3,
+                        "prerequisites": [],
+                        "note": "Core principles of marketing strategy"
+                    },
+                    {
+                        "code": "QMB3200",
+                        "name": "Business Research Methods",
+                        "credits": 3,
+                        "prerequisites": [["ACG2021"]],
+                        "note": "Statistical methods for business decisions"
+                    },
+                    {
+                        "code": "FIN3403",
+                        "name": "Financial Management",
+                        "credits": 3,
+                        "prerequisites": [["ACG2071"]],
+                        "note": "Requires managerial accounting knowledge"
+                    },
+                    {
+                        "code": "ISM3011",
+                        "name": "Information Systems for Managers",
+                        "credits": 3,
+                        "prerequisites": [],
+                        "note": "Technology in business decision-making"
+                    }
+                ]
+            },
+            "coreManagement": {
+                "name": "Advanced Management Courses",
+                "courses": [
+                    {
+                        "code": "MAN4504",
+                        "name": "Operations Management",
+                        "credits": 3,
+                        "prerequisites": [["QMB3200"]],
+                        "note": "Requires understanding of business research methods"
+                    },
+                    {
+                        "code": "MAN4720",
+                        "name": "Strategic Management",
+                        "credits": 3,
+                        "prerequisites": [["MAN3301", "MAR3023", "FIN3403"]],
+                        "note": "Capstone course - requires HR, Marketing, and Finance"
+                    },
+                    {
+                        "code": "MAN4330",
+                        "name": "Leadership and Ethics",
+                        "credits": 3,
+                        "prerequisites": [["MAN3240"]],
+                        "note": "Advanced leadership development"
+                    },
+                    {
+                        "code": "GEB4890",
+                        "name": "Business Strategy Capstone",
+                        "credits": 3,
+                        "prerequisites": [["MAN4720"]],
+                        "note": "Final capstone - must complete Strategic Management first"
+                    }
+                ]
+            },
+            "electiveChoice": {
+                "name": "Elective Requirement (Choose One)",
+                "courses": [
+                    {
+                        "code": "ENT3003",
+                        "name": "Entrepreneurship Fundamentals",
+                        "credits": 3,
+                        "prerequisites": [],
+                        "orGroup": "elective",
+                        "note": "Select ONE course from this group. Other will be disabled."
+                    },
+                    {
+                        "code": "GEB3213",
+                        "name": "International Business",
+                        "credits": 3,
+                        "prerequisites": [],
+                        "orGroup": "elective",
+                        "note": "Select ONE course from this group. Other will be disabled."
+                    }
+                ]
+            },
+            "business": {
+                "name": "Business Management Concentration",
+                "courses": [
+                    {
+                        "code": "MAN4600",
+                        "name": "International Management",
+                        "credits": 3,
+                        "prerequisites": [["MAN3240"]],
+                        "note": "Global business management practices"
+                    },
+                    {
+                        "code": "MAN4701",
+                        "name": "Business Policy and Strategy",
+                        "credits": 3,
+                        "prerequisites": [["MAN4720"]],
+                        "note": "Advanced strategic planning"
+                    },
+                    {
+                        "code": "QMB4702",
+                        "name": "Business Analytics",
+                        "credits": 3,
+                        "prerequisites": [["QMB3200"]],
+                        "note": "Data-driven decision making"
+                    }
+                ]
+            },
+            "project": {
+                "name": "Project Management Concentration",
+                "courses": [
+                    {
+                        "code": "MAN4350",
+                        "name": "Project Management Fundamentals",
+                        "credits": 3,
+                        "prerequisites": [["MAN3240"]],
+                        "note": "Introduction to project management methodologies"
+                    },
+                    {
+                        "code": "MAN4351",
+                        "name": "Advanced Project Management",
+                        "credits": 3,
+                        "prerequisites": [["MAN4350"]],
+                        "note": "Agile, Scrum, and advanced PM techniques"
+                    },
+                    {
+                        "code": "MAN4352",
+                        "name": "Project Risk Management",
+                        "credits": 3,
+                        "prerequisites": [["MAN4350"]],
+                        "note": "Managing risks in complex projects"
+                    }
+                ]
+            },
+            "supply": {
+                "name": "Supply Chain Management Concentration",
+                "courses": [
+                    {
+                        "code": "MAN4583",
+                        "name": "Supply Chain Management",
+                        "credits": 3,
+                        "prerequisites": [["MAN4504"]],
+                        "note": "Requires operations management background"
+                    },
+                    {
+                        "code": "MAN4584",
+                        "name": "Logistics and Distribution",
+                        "credits": 3,
+                        "prerequisites": [["MAN4583"]],
+                        "note": "Advanced supply chain topics"
+                    },
+                    {
+                        "code": "MAN4585",
+                        "name": "Global Supply Chain Strategies",
+                        "credits": 3,
+                        "prerequisites": [["MAN4583"]],
+                        "note": "International logistics management"
+                    }
+                ]
+            },
+            "hr": {
+                "name": "Human Resource Management Concentration",
+                "courses": [
+                    {
+                        "code": "MAN4401",
+                        "name": "Labor Relations",
+                        "credits": 3,
+                        "prerequisites": [["MAN3301"]],
+                        "note": "Union and labor management"
+                    },
+                    {
+                        "code": "MAN4402",
+                        "name": "Compensation Management",
+                        "credits": 3,
+                        "prerequisites": [["MAN3301"]],
+                        "note": "Salary and benefits administration"
+                    },
+                    {
+                        "code": "MAN4403",
+                        "name": "Training and Development",
+                        "credits": 3,
+                        "prerequisites": [["MAN3301"]],
+                        "note": "Employee development programs"
+                    }
+                ]
+            },
+            "healthcare": {
+                "name": "Healthcare Management Concentration",
+                "courses": [
+                    {
+                        "code": "HSA3111",
+                        "name": "Healthcare Systems",
+                        "credits": 3,
+                        "prerequisites": [],
+                        "note": "Overview of healthcare industry"
+                    },
+                    {
+                        "code": "HSA4170",
+                        "name": "Healthcare Operations",
+                        "credits": 3,
+                        "prerequisites": [["HSA3111"]],
+                        "note": "Managing healthcare facilities"
+                    },
+                    {
+                        "code": "HSA4502",
+                        "name": "Healthcare Finance",
+                        "credits": 3,
+                        "prerequisites": [["FIN3403", "HSA3111"]],
+                        "note": "Financial management in healthcare"
+                    }
+                ]
+            },
+            "hospitality": {
+                "name": "Hospitality Management Concentration",
+                "courses": [
+                    {
+                        "code": "HFT3540",
+                        "name": "Hospitality Operations",
+                        "credits": 3,
+                        "prerequisites": [],
+                        "note": "Hotel and restaurant management"
+                    },
+                    {
+                        "code": "HFT4464",
+                        "name": "Hospitality Marketing",
+                        "credits": 3,
+                        "prerequisites": [["MAR3023", "HFT3540"]],
+                        "note": "Marketing for hospitality industry"
+                    },
+                    {
+                        "code": "HFT4474",
+                        "name": "Event Management",
+                        "credits": 3,
+                        "prerequisites": [["HFT3540"]],
+                        "note": "Planning and managing events"
+                    }
+                ]
+            }
+        };
+
+        // State management
+        let completedCourses = new Set();
+        let disabledCourses = new Set();
+        let currentConcentration = 'none';
+
+        // Initialize the application
+        function init() {
+            renderCourses();
+            updateStats();
+            
+            document.getElementById('concentration').addEventListener('change', function(e) {
+                currentConcentration = e.target.value;
+                renderCourses();
+                updateStats();
+            });
+        }
+
+        // Render all courses dynamically
+        function renderCourses() {
+            const container = document.getElementById('courses-container');
+            container.innerHTML = '';
+
+            // Always show core courses
+            const coreCategories = ['coreFoundation', 'coreBusiness', 'coreManagement', 'electiveChoice'];
+            
+            coreCategories.forEach(categoryKey => {
+                renderCategory(categoryKey, container);
+            });
+
+            // Show concentration courses if selected
+            if (currentConcentration !== 'none') {
+                renderCategory(currentConcentration, container);
+            }
+        }
+
+        // Render a course category
+        function renderCategory(categoryKey, container) {
+            const category = coursesData[categoryKey];
+            if (!category) return;
+
+            const categoryDiv = document.createElement('div');
+            categoryDiv.className = 'course-category';
+
+            const header = document.createElement('div');
+            header.className = 'category-header';
+            header.innerHTML = `
+                <span>${category.name}</span>
+                <span class="toggle-icon">▼</span>
+            `;
+            
+            const coursesGrid = document.createElement('div');
+            coursesGrid.className = 'courses-grid';
+
+            category.courses.forEach(course => {
+                const courseCard = createCourseCard(course);
+                coursesGrid.appendChild(courseCard);
+            });
+
+            // Toggle functionality
+            header.addEventListener('click', () => {
+                coursesGrid.classList.toggle('hidden');
+                const icon = header.querySelector('.toggle-icon');
+                icon.textContent = coursesGrid.classList.contains('hidden') ? '▶' : '▼';
+            });
+
+            categoryDiv.appendChild(header);
+            categoryDiv.appendChild(coursesGrid);
+            container.appendChild(categoryDiv);
+        }
+
+        // Create a course card dynamically
+        function createCourseCard(course) {
+            const card = document.createElement('div');
+            card.className = 'course-card';
+            card.dataset.code = course.code;
+
+            const status = getCourseStatus(course);
+            card.classList.add(status);
+
+            let statusBadge = '';
+            if (status === 'completed') {
+                statusBadge = '<span class="status-badge status-completed">✓ Completed</span>';
+            } else if (status === 'available') {
+                statusBadge = '<span class="status-badge status-available">Available</span>';
+            } else if (status === 'locked') {
+                statusBadge = '<span class="status-badge status-locked">🔒 Locked</span>';
+            }
+
+            let prereqText = '';
+            if (course.prerequisites && course.prerequisites.length > 0) {
+                const prereqList = course.prerequisites.map(group => {
+                    if (group.length > 1) {
+                        return group.join(' OR ');
+                    }
+                    return group[0];
+                }).join(', ');
+                prereqText = `<div class="course-prereqs"><strong>Prerequisites:</strong> ${prereqList}</div>`;
+            }
+
+            let noteText = '';
+            if (course.note) {
+                noteText = `<div class="course-note">${course.note}</div>`;
+            }
+
+            card.innerHTML = `
+                ${statusBadge}
+                <div class="course-code">${course.code}</div>
+                <div class="course-name">${course.name}</div>
+                <div class="course-credits">${course.credits} Credits</div>
+                ${prereqText}
+                ${noteText}
+            `;
+
+            // Event listener for clicking on course
+            card.addEventListener('click', () => handleCourseClick(course, card));
+
+            return card;
+        }
+
+        // Determine course status
+        function getCourseStatus(course) {
+            if (completedCourses.has(course.code)) {
+                return 'completed';
+            }
+            
+            if (disabledCourses.has(course.code)) {
+                return 'disabled';
+            }
+
+            if (arePrerequisitesMet(course)) {
+                return 'available';
+            }
+
+            return 'locked';
+        }
+
+        // Check if prerequisites are met
+        function arePrerequisitesMet(course) {
+            if (!course.prerequisites || course.prerequisites.length === 0) {
+                return true;
+            }
+
+            // Each prerequisite group must be satisfied
+            return course.prerequisites.every(group => {
+                // At least one course in the OR group must be completed
+                return group.some(prereqCode => completedCourses.has(prereqCode));
+            });
+        }
+
+        // Handle course click
+        function handleCourseClick(course, card) {
+            const status = getCourseStatus(course);
+
+            if (status === 'locked' || status === 'disabled') {
+                return; // Can't interact with locked or disabled courses
+            }
+
+            if (status === 'completed') {
+                // Unmark as completed
+                completedCourses.delete(course.code);
+                
+                // Re-enable OR group courses
+                if (course.orGroup) {
+                    disableOrGroupCourses(course.orGroup, course.code, false);
+                }
+            } else {
+                // Mark as completed
+                completedCourses.add(course.code);
+                
+                // Disable other courses in OR group
+                if (course.orGroup) {
+                    disableOrGroupCourses(course.orGroup, course.code, true);
+                }
+            }
+
+            renderCourses();
+            updateStats();
+        }
+
+        // Handle OR group logic
+        function disableOrGroupCourses(groupName, selectedCode, disable) {
+            Object.values(coursesData).forEach(category => {
+                category.courses.forEach(course => {
+                    if (course.orGroup === groupName && course.code !== selectedCode) {
+                        if (disable) {
+                            disabledCourses.add(course.code);
+                        } else {
+                            disabledCourses.delete(course.code);
+                        }
+                    }
+                });
+            });
+        }
+
+        // Update statistics
+        function updateStats() {
+            let totalCompleted = 0;
+            let totalAvailable = 0;
+            let totalLocked = 0;
+            let totalCredits = 0;
+
+            // Determine which categories to count
+            const categoriesToCount = ['coreFoundation', 'coreBusiness', 'coreManagement', 'electiveChoice'];
+            if (currentConcentration !== 'none') {
+                categoriesToCount.push(currentConcentration);
+            }
+
+            categoriesToCount.forEach(categoryKey => {
+                const category = coursesData[categoryKey];
+                if (category) {
+                    category.courses.forEach(course => {
+                        const status = getCourseStatus(course);
+                        
+                        if (status === 'completed') {
+                            totalCompleted++;
+                            totalCredits += course.credits;
+                        } else if (status === 'available') {
+                            totalAvailable++;
+                        } else if (status === 'locked') {
+                            totalLocked++;
+                        }
+                    });
+                }
+            });
+
+            document.getElementById('completed-count').textContent = totalCompleted;
+            document.getElementById('available-count').textContent = totalAvailable;
+            document.getElementById('locked-count').textContent = totalLocked;
+            document.getElementById('total-credits').textContent = totalCredits;
+        }
+
+        // Reset all courses
+        function resetAllCourses() {
+            if (confirm('Are you sure you want to reset all course selections?')) {
+                completedCourses.clear();
+                disabledCourses.clear();
+                renderCourses();
+                updateStats();
+            }
+        }
+
+        // Start the application
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
